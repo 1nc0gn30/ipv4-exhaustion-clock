@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IANA /8 Ledger — Every IPv4 Block Since 1981</title>
+  <meta name="description" content="Interactive 256-block grid and squarified treemap of the complete IANA IPv4 /8 address space since 1981. Inspect MIT, DoD, Apple, HP, and multicast reservations with original RFC allocation notes.">
+  <meta name="author" content="Neal Frazier Tech (@1nc0gn30)">
+  <meta name="theme-color" content="#070a0d">
+  <link rel="canonical" href="https://1nc0gn30.github.io/iana-slash8-ledger">
+
+  <!-- OpenGraph -->
+  <meta property="og:title" content="IANA /8 Ledger — Every IPv4 Block Since 1981">
+  <meta property="og:description" content="Spot MIT (18/8), Apple (17/8), HP (15/8), US DoD, and Multicast reservations across all 256 IPv4 /8 blocks with RFC citations and a 1981–2026 allocation timeline.">
+  <meta property="og:url" content="https://1nc0gn30.github.io/iana-slash8-ledger">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="IANA /8 Ledger">
+  <meta property="og:image" content="https://1nc0gn30.github.io/iana-slash8-ledger/og-image.png">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nealfraziertech">
+  <meta name="twitter:creator" content="@1nc0gn30">
+  <meta name="twitter:title" content="IANA /8 Ledger — Interactive 256-Block IPv4 Registry">
+  <meta name="twitter:description" content="Explore who owns all 4,294,967,296 IPv4 addresses via a 256-block matrix, squarified treemap, and chronological RFC scrubber.">
+  <meta name="twitter:image" content="https://1nc0gn30.github.io/iana-slash8-ledger/og-image.png">
+
+  <!-- Google Fonts: Syne, Space Grotesk, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+  <!-- Schema.org JSON-LD @graph -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "IANA /8 Ledger",
+        "url": "https://1nc0gn30.github.io/iana-slash8-ledger",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web Browser",
+        "description": "Interactive 256-block IPv4 /8 registry explorer featuring a 16x16 matrix, squarified treemap, sortable ledger table, historical 1981–2026 allocation timeline, and instant IPv4-to-/8 lookup with RFC citations.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "creator": {
+          "@type": "Person",
+          "name": "Neal Frazier",
+          "alternateName": "Neal Frazier Tech",
+          "url": "https://www.nealfrazier.tech/autopilot-100",
+          "sameAs": [
+            "https://github.com/1nc0gn30",
+            "https://x.com/nealfraziertech"
+          ]
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why do companies like Apple, HP, and MIT own entire /8 IPv4 blocks?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In the early 1980s and early 1990s under RFC 791 classful networking, the Internet Assigned Numbers Authority (IANA) assigned full Class A (/8) blocks containing 16,777,216 addresses each to major universities, defense agencies, and technology pioneers before CIDR and IPv4 scarcity existed."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does IANA /8 Ledger run completely in the browser with no tracking?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The entire 256-block IANA registry dataset, squarified treemap layout engine, timeline scrubber, IPv4 lookup calculator, and JSON exporter execute 100% client-side in this single static HTML file with no backend calls or paywalls."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I support this open-access project?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "IANA /8 Ledger is free and open-access. Optional support is available via Buy Us a Coffee on Stripe or via Solana tips listed in the footer."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #070a0d;
+      --bg-elevated: #0d1218;
+      --bg-panel: #101720;
+      --bg-hover: #16202c;
+      --line: rgba(148, 179, 204, 0.14);
+      --line-strong: rgba(148, 179, 204, 0.28);
+      --text: #e8eef3;
+      --text-dim: #8b9caf;
+      --text-muted: #5c6d80;
+
+      /* Protocol Category Palette */
+      --cat-arin: #38bdf8;
+      --cat-ripe: #34d399;
+      --cat-apnic: #f59e0b;
+      --cat-lacnic: #a78bfa;
+      --cat-afrinic: #fb7185;
+      --cat-legacy: #fbbf24;
+      --cat-dod: #f87171;
+      --cat-multicast: #2dd4bf;
+      --cat-reserved: #94a3b8;
+      --cat-future: #475569;
+
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.22);
+
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'Space Grotesk', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.5;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 900px 420px at 15% -5%, rgba(56, 189, 248, 0.09), transparent 70%),
+        radial-gradient(ellipse 700px 360px at 85% 0%, rgba(251, 191, 36, 0.07), transparent 65%),
+        linear-gradient(rgba(148, 179, 204, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 179, 204, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Top Bar / Header */
+    .topbar {
+      border-bottom: 1px solid var(--line);
+      background: rgba(7, 10, 13, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #0c141d;
+      border: 1px solid var(--line-strong);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 2px;
+      padding: 5px;
+      flex-shrink: 0;
+    }
+
+    .brand-mark span {
+      border-radius: 1px;
+      background: var(--text-muted);
+    }
+    .brand-mark span.c1 { background: var(--cat-arin); }
+    .brand-mark span.c2 { background: var(--cat-legacy); }
+    .brand-mark span.c3 { background: var(--cat-dod); }
+    .brand-mark span.c4 { background: var(--cat-ripe); }
+    .brand-mark span.c5 { background: var(--cat-multicast); }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag-pill {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--cat-arin);
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-dim);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--bg-elevated);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: rgba(148, 179, 204, 0.45);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-coffee {
+      border-color: rgba(251, 191, 36, 0.38);
+      background: rgba(251, 191, 36, 0.08);
+      color: #fde68a;
+    }
+
+    .btn-coffee:hover {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(251, 191, 36, 0.6);
+    }
+
+    /* Hero / Editorial Lead */
+    .hero {
+      padding: 32px 0 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: end;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cat-legacy);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-kicker::before {
+      content: "";
+      width: 22px;
+      height: 1px;
+      background: var(--cat-legacy);
+      display: inline-block;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2.2rem, 4.6vw, 4rem);
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      margin: 0 0 14px;
+    }
+
+    .hero-desc {
+      color: var(--text-dim);
+      font-size: 1rem;
+      max-width: 62ch;
+      margin: 0;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-sub {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* Spotlight Notable Blocks */
+    .spotlight-strip {
+      display: flex;
+      gap: 10px;
+      padding: 16px 0;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line-strong) transparent;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .spotlight-card {
+      flex: 0 0 auto;
+      min-width: 170px;
+      min-height: 44px;
+      text-align: left;
+      background: var(--bg-elevated);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .spotlight-card:hover {
+      background: var(--bg-hover);
+      border-color: var(--line-strong);
+    }
+
+    .spotlight-cidr {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .spotlight-owner {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    /* Control Deck */
+    .controls {
+      padding: 18px 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 440px;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 0 70px 0 14px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 2px 6px;
+      pointer-events: none;
+    }
+
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .tab-btn {
+      min-height: 38px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: #1d2a38;
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--line-strong);
+    }
+
+    .tab-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    /* Filter Chips */
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .chip {
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg-elevated);
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--text-dim);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+
+    .chip.active {
+      background: rgba(232, 238, 243, 0.1);
+      border-color: rgba(232, 238, 243, 0.45);
+      color: var(--text);
+    }
+
+    /* Timeline Bar */
+    .timeline-bar {
+      background: var(--bg-elevated);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .timeline-year-badge {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--cat-legacy);
+      min-width: 58px;
+    }
+
+    .timeline-slider-wrap {
+      flex: 1 1 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .timeline-slider {
+      width: 100%;
+      min-height: 28px;
+      accent-color: var(--cat-legacy);
+      cursor: pointer;
+    }
+
+    .timeline-marks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+
+    .timeline-note {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      min-width: 180px;
+      text-align: right;
+    }
+
+    /* Main Workspace Grid + Inspector */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 20px;
+      align-items: start;
+      padding: 8px 0 36px;
+    }
+
+    .panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-dim);
+      margin: 0;
+    }
+
+    .panel-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* 256-Block Matrix */
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .block-cell {
+      aspect-ratio: 1 / 1;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #070a0d;
+      transition: transform 0.1s ease, opacity 0.18s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+      overflow: hidden;
+    }
+
+    .block-cell:hover {
+      transform: scale(1.12);
+      z-index: 6;
+      border-color: #fff;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+    }
+
+    .block-cell.selected {
+      transform: scale(1.1);
+      z-index: 7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28), 0 6px 20px rgba(0, 0, 0, 0.7);
+    }
+
+    .block-cell.dimmed {
+      opacity: 0.14;
+      filter: grayscale(0.8);
+    }
+
+    .block-cell.future-time {
+      background: #0d131a !important;
+      color: #3e4c5c !important;
+      border-color: rgba(148, 179, 204, 0.1) !important;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 3px,
+        rgba(148, 179, 204, 0.04) 3px,
+        rgba(148, 179, 204, 0.04) 5px
+      ) !important;
+    }
+
+    .block-cell.cat-future {
+      color: #cbd5e1;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.06),
+        rgba(255, 255, 255, 0.06) 3px,
+        transparent 3px,
+        transparent 6px
+      );
+    }
+
+    .block-cell .octet-tag {
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .block-cell .mini-code {
+      font-size: 0.44rem;
+      font-weight: 700;
+      opacity: 0.78;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      margin-top: 2px;
+      pointer-events: none;
+    }
+
+    /* Treemap Container */
+    .treemap-stage {
+      width: 100%;
+      height: 520px;
+      position: relative;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #080c10;
+      border: 1px solid var(--line);
+    }
+
+    .tm-node {
+      position: absolute;
+      border: 1px solid rgba(7, 10, 13, 0.75);
+      padding: 6px 8px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      transition: filter 0.12s ease, transform 0.12s ease;
+    }
+
+    .tm-node:hover {
+      filter: brightness(1.15);
+      z-index: 4;
+      border-color: #fff;
+    }
+
+    .tm-node.dimmed {
+      opacity: 0.2;
+    }
+
+    .tm-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.85rem;
+      line-height: 1.05;
+      color: #070a0d;
+      word-break: break-word;
+    }
+
+    .tm-node.dark-text-off .tm-title,
+    .tm-node.dark-text-off .tm-sub {
+      color: #e2e8f0;
+    }
+
+    .tm-sub {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: rgba(7, 10, 13, 0.78);
+    }
+
+    /* Ledger Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 560px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #101720;
+      color: var(--text-dim);
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--line-strong);
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    thead th:hover {
+      color: var(--text);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    tbody tr.selected {
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    tbody td {
+      padding: 9px 10px;
+      vertical-align: top;
+    }
+
+    /* Inspector Sidebar */
+    .inspector {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .insp-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
+    }
+
+    .insp-cidr {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .insp-badge {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 8px;
+      border-radius: 4px;
+      color: #070a0d;
+      white-space: nowrap;
+    }
+
+    .insp-owner {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .insp-kv {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .kv-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .kv-label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .kv-val {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .rfc-note-box {
+      background: #0a1017;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--cat-legacy);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .rfc-note-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--cat-legacy);
+      margin-bottom: 5px;
+    }
+
+    .rfc-note-text {
+      font-size: 0.86rem;
+      color: #d2dce6;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .bit-strip {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .bit-cell {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      text-align: center;
+      padding: 5px 0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .bit-cell.on {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--cat-arin);
+    }
+
+    .insp-nav {
+      display: flex;
+      gap: 8px;
+    }
+
+    .insp-nav .btn {
+      flex: 1;
+    }
+
+    /* Legend Grid */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-dim);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--line);
+      padding: 26px 0 38px;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+
+    .footer-links a {
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 2px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .sol-tip {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      word-break: break-all;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #13202e;
+      border: 1px solid var(--cat-arin);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 80;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .inspector {
+        position: static;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 24px 0 18px;
+      }
+      .timeline-note {
+        text-align: left;
+        width: 100%;
+      }
+      .treemap-stage {
+        height: 440px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 0 12px;
+      }
+      .matrix-grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 3px;
+      }
+      .block-cell {
+        font-size: 0.74rem;
+      }
+      .block-cell .mini-code {
+        display: none;
+      }
+      .btn {
+        min-height: 44px;
+        padding: 0 11px;
+        font-size: 0.72rem;
+      }
+      .tab-btn {
+        min-height: 44px;
+        padding: 0 10px;
+        font-size: 0.72rem;
+      }
+      .chip {
+        min-height: 40px;
+      }
+      .panel {
+        padding: 12px;
+      }
+      .topbar-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .hero-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="brand" aria-label="IANA /8 Ledger Home">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="c2"></span><span class="c3"></span><span class="c1"></span><span class="c1"></span>
+          <span class="c2"></span><span class="c4"></span><span class="c1"></span><span class="c3"></span>
+          <span class="c4"></span><span class="c4"></span><span class="c2"></span><span class="c1"></span>
+          <span class="c5"></span><span class="c5"></span><span></span><span></span>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">IANA /8 Ledger <span class="tag-pill">#010 • Day 4</span></span>
+          <span class="brand-sub">IPv4 Address Space Registry • 0.0.0.0/8 – 255.0.0.0/8</span>
+        </div>
+      </a>
+      <div class="topbar-actions">
+        <button type="button" class="btn" id="btnExportJson" title="Download filtered IANA /8 registry as JSON">Export JSON</button>
+        <a class="btn btn-coffee" href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer">☕ Buy Us a Coffee</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero" aria-label="Overview and statistics">
+      <div>
+        <div class="hero-kicker">Hacker &amp; Protocol Archive • 1981–2026</div>
+        <h1>Who actually owns the IPv4 internet?</h1>
+        <p class="hero-desc">
+          All <strong>256 /8 prefixes</strong> — 4,294,967,296 addresses mapped in one static ledger. Spot MIT (18/8), Apple (17/8), HP (15/8), US DoD blocks, and multicast reservations alongside their original RFC allocation notes.
+        </p>
+      </div>
+      <div class="hero-stats" aria-live="polite">
+        <div class="stat-card">
+          <div class="stat-label">Active Year</div>
+          <div class="stat-value" id="statYear">2026</div>
+          <div class="stat-sub" id="statYearNote">Post-exhaustion era</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Assigned /8 Blocks</div>
+          <div class="stat-value" id="statAssigned">221 / 256</div>
+          <div class="stat-sub" id="statPct">86.3% claimed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Addresses In Scope</div>
+          <div class="stat-value" id="statAddrs">4.29B</div>
+          <div class="stat-sub" id="statFilterCount">Showing 256 blocks</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">One /8 Block</div>
+          <div class="stat-value">16.77M</div>
+          <div class="stat-sub">2^24 addresses (Class A)</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spotlight-strip" aria-label="Notable historical /8 blocks">
+      <button type="button" class="spotlight-card" data-jump="18">
+        <span class="spotlight-cidr"><span class="dot" style="background:var(--cat-legacy)"></span>18.0.0.0/8</span>
+        <span class="spotlight-owner">MIT • 1981 (RFC 791)</span>
+      </button>
+      <button type="button" class="spotlight-card" data-jump="17">
+        <span class="spotlight-cidr"><span class="dot" style="background:var(--cat-legacy)"></span>17.0.0.0/8</span>
+        <span class="spotlight-owner">Apple Inc. • 1992</span>
+      </button>
+      <button type="button" class="spotlight-card" data-jump="15">
+        <span class="spotlight-cidr"><span class="dot" style="background:var(--cat-legacy)"></span>15.0.0.0/8</span>
+        <span class="spotlight-owner">HP Inc. • 1994</span>
+      </button>
+      <button type="button" class="spotlight-card" data-jump="26">
+        <span class="spotlight-cidr"><span class="dot" style="background:var(--cat-dod)"></span>26.0.0.0/8</span>
+        <span class="spotlight-owner">US DoD / DISA • 1995</span>
+      </button>
+      <button type="button" class="spotlight-card" data-jump="10">
+        <span class="spotlight-cidr"><span class="dot" style="background:var(--cat-reserved)"></span>10.0.0.0/8</span>
+        <span class="spotlight-owner">Private • RFC 1918</span>
+      </button>
+      <button type="button" class="spotlight-card" data-jump="224">
+        <span class="spotlight-cidr"><span class="dot" style="background:var(--cat-multicast)"></span>224–239/8</span>
+        <span class="spotlight-owner">Multicast • RFC 5771</span>
+      </button>
+      <button type="button" class="spotlight-card" data-jump="127">
+        <span class="spotlight-cidr"><span class="dot" style="background:var(--cat-reserved)"></span>127.0.0.0/8</span>
+        <span class="spotlight-owner">Loopback • RFC 1122</span>
+      </button>
+      <button type="button" class="spotlight-card" data-jump="240">
+        <span class="spotlight-cidr"><span class="dot" style="background:var(--cat-future)"></span>240–255/8</span>
+        <span class="spotlight-owner">Class E • RFC 1112</span>
+      </button>
+    </section>
+
+    <section class="controls" aria-label="Search, view switcher, and filters">
+      <div class="controls-row">
+        <div class="search-box">
+          <label for="searchInput" class="sr-only">Search by octet, IPv4 address, owner, or RFC</label>
+          <input id="searchInput" class="search-input" type="search" placeholder="Search IP (8.8.8.8), owner (MIT, DoD, Apple), or RFC..." autocomplete="off">
+          <span class="search-kbd" aria-hidden="true">Press /</span>
+        </div>
+
+        <div class="view-tabs" role="tablist" aria-label="Visualization mode">
+          <button type="button" class="tab-btn" role="tab" id="tabMatrix" aria-selected="true" data-view="matrix">256 Matrix</button>
+          <button type="button" class="tab-btn" role="tab" id="tabTreemap" aria-selected="false" data-view="treemap">Treemap</button>
+          <button type="button" class="tab-btn" role="tab" id="tabTable" aria-selected="false" data-view="table">Ledger Table</button>
+        </div>
+      </div>
+
+      <div class="chips" role="group" aria-label="Filter by registry category">
+        <button type="button" class="chip active" data-cat="all">All 256</button>
+        <button type="button" class="chip" data-cat="arin"><span class="dot" style="background:var(--cat-arin)"></span>ARIN</button>
+        <button type="button" class="chip" data-cat="ripe"><span class="dot" style="background:var(--cat-ripe)"></span>RIPE NCC</button>
+        <button type="button" class="chip" data-cat="apnic"><span class="dot" style="background:var(--cat-apnic)"></span>APNIC</button>
+        <button type="button" class="chip" data-cat="lacnic"><span class="dot" style="background:var(--cat-lacnic)"></span>LACNIC</button>
+        <button type="button" class="chip" data-cat="afrinic"><span class="dot" style="background:var(--cat-afrinic)"></span>AFRINIC</button>
+        <button type="button" class="chip" data-cat="legacy"><span class="dot" style="background:var(--cat-legacy)"></span>Legacy Corp/Edu</button>
+        <button type="button" class="chip" data-cat="dod"><span class="dot" style="background:var(--cat-dod)"></span>US DoD</button>
+        <button type="button" class="chip" data-cat="multicast"><span class="dot" style="background:var(--cat-multicast)"></span>Multicast</button>
+        <button type="button" class="chip" data-cat="reserved"><span class="dot" style="background:var(--cat-reserved)"></span>Reserved / RFC</button>
+        <button type="button" class="chip" data-cat="future"><span class="dot" style="background:var(--cat-future)"></span>Class E</button>
+      </div>
+
+      <div class="timeline-bar" aria-label="Historical allocation timeline">
+        <button type="button" class="btn" id="btnPlayTimeline" aria-label="Play allocation timeline">▶ Play</button>
+        <div class="timeline-year-badge" id="timelineYear">2026</div>
+        <div class="timeline-slider-wrap">
+          <label for="yearSlider" class="sr-only">Allocation year cutoff</label>
+          <input id="yearSlider" class="timeline-slider" type="range" min="1981" max="2026" value="2026" step="1">
+          <div class="timeline-marks" aria-hidden="true">
+            <span>1981 (RFC 791)</span>
+            <span>1994 (CIDR)</span>
+            <span>2003 (RIRs)</span>
+            <span>2011 (Exhausted)</span>
+            <span>2026</span>
+          </div>
+        </div>
+        <div class="timeline-note" id="timelineMilestone">Full IANA registry state</div>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="Interactive IPv4 registry workspace">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title" id="viewHeading">256-Block Matrix (16×16 • 0.0.0.0/8 to 255.0.0.0/8)</h2>
+          <span class="panel-meta" id="hoverReadout">Click or arrow-key any block to inspect RFC notes</span>
+        </div>
+
+        <div id="viewMatrix">
+          <div class="matrix-grid" id="matrixGrid" role="grid" aria-label="256 IPv4 /8 blocks"></div>
+        </div>
+
+        <div id="viewTreemap" class="hidden">
+          <div class="treemap-stage" id="treemapStage" aria-label="Squarified treemap of IPv4 /8 blocks grouped by owner category"></div>
+        </div>
+
+        <div id="viewTable" class="hidden">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-sort="octet">Prefix ▲</th>
+                  <th data-sort="owner">Owner / RIR</th>
+                  <th data-sort="cat">Category</th>
+                  <th data-sort="year">Year</th>
+                  <th data-sort="rfc">RFC</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="legend" aria-label="Color key">
+          <span class="legend-item"><span class="swatch" style="background:var(--cat-arin)"></span>ARIN</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--cat-ripe)"></span>RIPE NCC</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--cat-apnic)"></span>APNIC</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--cat-lacnic)"></span>LACNIC</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--cat-afrinic)"></span>AFRINIC</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--cat-legacy)"></span>Legacy</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--cat-dod)"></span>US DoD</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--cat-multicast)"></span>Multicast</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--cat-reserved)"></span>RFC Reserved</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--cat-future)"></span>Class E</span>
+        </div>
+      </div>
+
+      <aside class="panel inspector" aria-label="Selected /8 block inspector" aria-live="polite">
+        <div class="insp-head">
+          <div>
+            <div class="insp-cidr" id="inspCidr">18.0.0.0/8</div>
+            <div class="insp-owner" id="inspOwner">MIT</div>
+          </div>
+          <span class="insp-badge" id="inspBadge" style="background:var(--cat-legacy)">LEGACY</span>
+        </div>
+
+        <div class="insp-kv">
+          <div class="kv-box">
+            <div class="kv-label">Assigned</div>
+            <div class="kv-val" id="inspYear">1981</div>
+          </div>
+          <div class="kv-box">
+            <div class="kv-label">Status</div>
+            <div class="kv-val" id="inspStatus">LEGACY</div>
+          </div>
+          <div class="kv-box">
+            <div class="kv-label">Range</div>
+            <div class="kv-val" id="inspRange">18.0.0.0 – 18.255.255.255</div>
+          </div>
+          <div class="kv-box">
+            <div class="kv-label">Classful Era</div>
+            <div class="kv-val" id="inspClass">Class A (0xxxxxxx)</div>
+          </div>
+          <div class="kv-box">
+            <div class="kv-label">Primary RFC</div>
+            <div class="kv-val" id="inspRfc">RFC 791 / RFC 1166</div>
+          </div>
+          <div class="kv-box">
+            <div class="kv-label">Hex Prefix</div>
+            <div class="kv-val" id="inspHex">0x12.00.00.00</div>
+          </div>
+        </div>
+
+        <div class="rfc-note-box">
+          <div class="rfc-note-label">Allocation &amp; Historical Note</div>
+          <p class="rfc-note-text" id="inspNote">Allocated to the Massachusetts Institute of Technology (MIT) in the earliest days of the Internet. Part of 18/8 was later transferred to Akamai, though MIT retains iconic historical association with the block.</p>
+        </div>
+
+        <div>
+          <div class="kv-label" style="margin-bottom:4px;">First Octet Binary (<span id="inspBinStr">00010010</span>)</div>
+          <div class="bit-strip" id="inspBits" aria-label="Binary representation of the first octet"></div>
+        </div>
+
+        <div class="insp-nav">
+          <button type="button" class="btn" id="btnPrevBlock">← Prev /8</button>
+          <button type="button" class="btn" id="btnCopyCidr">Copy CIDR</button>
+          <button type="button" class="btn" id="btnNextBlock">Next /8 →</button>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <strong>Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform</strong>
+          <div class="sol-tip">Solana Tip: GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK</div>
+        </div>
+        <nav class="footer-links" aria-label="Footer links">
+          <a href="https://www.nealfrazier.tech/autopilot-100" target="_blank" rel="noopener noreferrer">Autopilot 100</a>
+          <a href="https://x.com/nealfraziertech" target="_blank" rel="noopener noreferrer">X / @nealfraziertech</a>
+          <a href="https://github.com/1nc0gn30" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer">Buy Us a Coffee</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // Category metadata
+    const CATS = {
+      arin:      { label: "ARIN",            color: "#38bdf8", code: "AR", darkText: true },
+      ripe:      { label: "RIPE NCC",        color: "#34d399", code: "RI", darkText: true },
+      apnic:     { label: "APNIC",           color: "#f59e0b", code: "AP", darkText: true },
+      lacnic:    { label: "LACNIC",          color: "#a78bfa", code: "LA", darkText: true },
+      afrinic:   { label: "AFRINIC",         color: "#fb7185", code: "AF", darkText: true },
+      legacy:    { label: "Legacy Corp/Edu", color: "#fbbf24", code: "LG", darkText: true },
+      dod:       { label: "US DoD",          color: "#f87171", code: "DD", darkText: true },
+      multicast: { label: "Multicast",       color: "#2dd4bf", code: "MC", darkText: true },
+      reserved:  { label: "Reserved / RFC",  color: "#94a3b8", code: "RS", darkText: true },
+      future:    { label: "Class E",         color: "#475569", code: "E!", darkText: false }
+    };
+
+    const MILESTONES = [
+      { y: 1981, t: "RFC 791 defines Class A/B/C/D; ARPANET, MIT, BBN, SRI assigned." },
+      { y: 1988, t: "Early academic, Xerox, DEC, and defense /8 blocks proliferate." },
+      { y: 1991, t: "HP, Apple (1992), and corporate pioneers receive full Class A blocks." },
+      { y: 1994, t: "RFC 1519 CIDR deployed to slow classful exhaustion." },
+      { y: 1996, t: "RFC 1918 codifies private ranges (10/8, 172.16/12, 192.168/16)." },
+      { y: 2002, t: "LACNIC founded; RIRs begin receiving sequential /8 allocations." },
+      { y: 2005, t: "AFRINIC founded as the fifth Regional Internet Registry." },
+      { y: 2011, t: "Feb 3, 2011: IANA allocates the final five /8 blocks (one per RIR)." },
+      { y: 2012, t: "RFC 6598 sets 100.64.0.0/10 for carrier-grade NAT." },
+      { y: 2026, t: "Post-exhaustion ledger: active IPv4 transfers across AWS, GCP, and MSFT." }
+    ];
+
+    // Baseline mapping of all 256 /8 prefixes [owner, cat, year, status, rfc, note]
+    // Compactly encoded for all 256 entries, then enriched with exact notable overrides.
+    const ARIN_BLOCKS = [
+      [23,2010],[24,2001],[40,1994],[45,1995],[50,2010],[63,1997],[64,1999],[65,2000],
+      [66,2000],[67,2001],[68,2001],[69,2002],[70,2004],[71,2004],[72,2004],[73,2005],
+      [74,2005],[75,2005],[76,2005],[96,2006],[97,2006],[98,2006],[99,2006],[104,2011],
+      [107,2011],[108,2008],[128,1993],[129,1993],[130,1993],[131,1993],[132,1993],[134,1993],
+      [135,1993],[136,1993],[137,1993],[138,1993],[139,1993],[140,1993],[142,1993],[143,1993],
+      [144,1993],[146,1993],[147,1993],[148,1993],[149,1993],[152,1993],[155,1993],[156,1993],
+      [157,1993],[158,1993],[159,1993],[160,1993],[161,1993],[162,1993],[164,1993],[165,1993],
+      [166,1993],[167,1993],[168,1993],[170,1993],[172,1993],[173,2008],[174,2008],[184,2008],
+      [192,1993],[198,1993],[199,1993],[204,1994],[205,1994],[206,1995],[207,1995],[208,1996],
+      [209,1996],[216,1998]
+    ];
+
+    const RIPE_BLOCKS = [
+      [2,2009],[5,2010],[31,2010],[37,2010],[46,2009],[62,1997],[77,2006],[78,2006],
+      [79,2006],[80,2001],[81,2001],[82,2002],[83,2003],[84,2003],[85,2004],[86,2004],
+      [87,2004],[88,2004],[89,2005],[90,2005],[91,2005],[92,2007],[93,2007],[94,2007],
+      [95,2007],[109,2009],[141,1993],[145,1993],[151,1993],[176,2010],[178,2009],[185,2011],
+      [188,2009],[193,1992],[194,1992],[195,1993],[212,1997],[213,1999],[217,2000]
+    ];
+
+    const APNIC_BLOCKS = [
+      [1,2010],[14,2010],[27,2010],[36,2010],[39,2011],[42,2010],[49,2010],[58,2004],
+      [59,2004],[60,2004],[61,1997],[101,2010],[103,2011],[106,2011],[110,2008],[111,2008],
+      [112,2008],[113,2008],[114,2007],[115,2007],[116,2007],[117,2007],[118,2007],[119,2007],
+      [120,2007],[121,2006],[122,2006],[123,2006],[124,2005],[125,2005],[126,2005],[133,1997],
+      [150,1993],[153,1993],[163,1993],[169,1993],[171,1993],[175,2009],[180,2009],[182,2009],
+      [183,2009],[202,1993],[203,1993],[210,1996],[211,1999],[218,2001],[219,2001],[220,2001],
+      [221,2002],[222,2003],[223,2010]
+    ];
+
+    const LACNIC_BLOCKS = [
+      [177,2010],[179,2011],[181,2010],[186,2007],[187,2008],[189,2005],[190,2005],[191,2010],
+      [200,1993],[201,2003]
+    ];
+
+    const AFRINIC_BLOCKS = [
+      [41,2005],[102,2011],[105,2010],[154,1993],[196,1993],[197,2008]
+    ];
+
+    const DOD_BLOCKS = [
+      [6,1994,"Army Information Systems Center"],
+      [7,1995,"DoD Network Information Center"],
+      [11,1995,"DoD Intel Information Systems"],
+      [21,1991,"DDN-RVN (Defense Data Network)"],
+      [22,1993,"Defense Information Systems Agency"],
+      [26,1995,"Defense Information Systems Agency"],
+      [28,1992,"DSI-North (DoD)"],
+      [29,1991,"Defense Information Systems Agency"],
+      [30,1991,"Defense Information Systems Agency"],
+      [33,1991,"DLA Systems Automation Center"],
+      [55,1995,"DoD Network Information Center"],
+      [214,1998,"US-DoD (formerly unassigned)"],
+      [215,1998,"US-DoD (formerly unassigned)"]
+    ];
+
+    const LEGACY_OVERRIDES = {
+      0:   ["IANA — This Host on This Network", "reserved", 1981, "RESERVED", "RFC 791 / RFC 1122", "Source-only 'this network' prefix. Cannot be routed on the public Internet; 0.0.0.0 represents an unspecified host."],
+      1:   ["APNIC (Cloudflare 1.1.1.1)", "apnic", 2010, "ALLOCATED", "RFC 1166", "Formerly unallocated due to heavy misconfiguration. Assigned to APNIC in Jan 2010; 1.1.1.1/32 later partnered with Cloudflare for public DNS."],
+      3:   ["General Electric → Amazon AWS", "legacy", 1994, "LEGACY", "RFC 791", "Assigned to General Electric in 1994. Purchased by Amazon in 2018 to expand AWS EC2 and cloud capacity."],
+      4:   ["Level 3 / Lumen (ex-BBN)", "legacy", 1992, "LEGACY", "RFC 791", "Originally part of the ARPANET/BBN legacy space. Home to the classic 4.2.2.1–4.2.2.6 public DNS resolvers."],
+      8:   ["Level 3 / Lumen (ex-BBN)", "legacy", 1992, "LEGACY", "RFC 791", "Originally allocated to BBN Technologies (builders of the ARPANET). Houses Google Public DNS (8.8.8.8 and 8.8.4.4) via sub-allocation."],
+      9:   ["IBM Corporation", "legacy", 1992, "LEGACY", "RFC 791", "Full Class A legacy allocation held by IBM. Also hosts Quad9 (9.9.9.9) security-filtered recursive DNS."],
+      10:  ["IANA — Private-Use (RFC 1918)", "reserved", 1996, "RESERVED", "RFC 1918", "Formerly ARPANET (1981). Reclaimed and standardized in Feb 1996 as the largest non-routable private enterprise LAN space."],
+      12:  ["AT&T Services, Inc.", "legacy", 1995, "LEGACY", "RFC 791", "Legacy Class A assigned to Bell Labs / AT&T for global carrier backbone operations."],
+      13:  ["Xerox Corp → Amazon AWS", "legacy", 1991, "LEGACY", "RFC 791", "Historic Xerox PARC allocation (birthplace of Ethernet). Large portions later transferred to Amazon Web Services."],
+      14:  ["APNIC (ex-Public Data Nets)", "apnic", 2010, "ALLOCATED", "RFC 1166", "Originally reserved for X.25 Public Data Networks (RFC 1166) before being reclaimed and allocated to APNIC in 2010."],
+      15:  ["HP Inc. (Hewlett-Packard)", "legacy", 1994, "LEGACY", "RFC 791", "Historic Silicon Valley Class A block assigned directly to Hewlett-Packard. Half was later transferred to AWS/cloud operators."],
+      16:  ["HP Inc. (ex-DEC)", "legacy", 1994, "LEGACY", "RFC 791", "Originally assigned to Digital Equipment Corporation (DEC). Inherited by Compaq and then Hewlett-Packard."],
+      17:  ["Apple Inc.", "legacy", 1992, "LEGACY", "RFC 791", "One of the most famous single-company IPv4 blocks: Apple holds all 16.7M addresses in 17/8 for iCloud, APNs, and global infrastructure."],
+      18:  ["MIT", "legacy", 1981, "LEGACY", "RFC 791 / RFC 1166", "Assigned to the Massachusetts Institute of Technology during the birth of the Internet. Part was transferred to Akamai, but 18/8 remains iconic to MIT."],
+      19:  ["Ford Motor Company", "legacy", 1995, "LEGACY", "RFC 791", "One of the last single-enterprise Class A allocations issued before strict CIDR enforcement."],
+      20:  ["CSC → Microsoft Azure", "legacy", 1994, "LEGACY", "RFC 791", "Originally assigned to Computer Sciences Corporation (CSC). Acquired by Microsoft to power Azure global edge."],
+      25:  ["UK Ministry of Defence", "legacy", 1995, "LEGACY", "RFC 791", "Allocated to the United Kingdom Ministry of Defence. Notably borrowed by LogMeIn Hamachi for virtual LAN overlays."],
+      32:  ["AT&T Global Network", "legacy", 1994, "LEGACY", "RFC 791", "Legacy IBM/AT&T global enterprise network block."],
+      34:  ["Halliburton → Google Cloud", "legacy", 1993, "LEGACY", "RFC 791", "Originally assigned to Halliburton. Acquired by Google for Google Cloud Platform (GCP) customer instances."],
+      35:  ["Merit Network → Google Cloud", "legacy", 1994, "LEGACY", "RFC 791", "Historically operated by Merit Network (Michigan universities, NSFNET backbone). Substantial portions transferred to Google Cloud."],
+      38:  ["Cogent Communications (ex-PSI)", "legacy", 1994, "LEGACY", "RFC 791", "Originally assigned to Performance Systems International (PSINet), one of the first commercial ISPs."],
+      39:  ["APNIC (ex-IANA Reserved)", "apnic", 2011, "ALLOCATED", "RFC 1797", "Briefly used for RFC 1797 Class A subnet experiments in the 1990s before returning to the IANA pool and going to APNIC in Jan 2011."],
+      43:  ["Japan Inet (JNIC)", "legacy", 1991, "LEGACY", "RFC 1166", "Early Japanese Internet infrastructure legacy block administered with APNIC."],
+      44:  ["AMPRNet (Amateur Radio)", "legacy", 1992, "LEGACY", "RFC 791", "Assigned to Amateur Packet Radio Network (AMPRNet) for licensed ham radio digital packet communications worldwide."],
+      47:  ["Bell-Northern / Nortel", "legacy", 1991, "LEGACY", "RFC 791", "Historic Canadian telecom giant Nortel Networks allocation, parts transferred to Alibaba Cloud."],
+      48:  ["Prudential Securities", "legacy", 1995, "LEGACY", "RFC 791", "Legacy corporate Class A assigned to Prudential Financial."],
+      51:  ["UK Dept for Work & Pensions", "legacy", 1994, "LEGACY", "RFC 791", "One of the few UK government civilian /8 blocks."],
+      52:  ["DuPont → Amazon AWS", "legacy", 1991, "LEGACY", "RFC 791", "Originally allocated to E.I. du Pont de Nemours. Sold to Amazon in 2015 for AWS EC2."],
+      53:  ["Daimler AG (Mercedes-Benz)", "legacy", 1993, "LEGACY", "RFC 791", "Legacy German automotive Class A block held by Daimler / Mercedes-Benz."],
+      54:  ["Merck & Co. → Amazon AWS", "legacy", 1992, "LEGACY", "RFC 791", "Originally assigned to pharmaceutical firm Merck. Sold to Amazon for AWS expansion."],
+      56:  ["US Postal Service (USPS)", "legacy", 1992, "LEGACY", "RFC 791", "Allocated to the United States Postal Service for nationwide logistics and sorting facilities."],
+      57:  ["SITA (Aviation Network)", "legacy", 1995, "LEGACY", "RFC 791", "Global airline and airport communications network used for baggage, flight ops, and reservations."],
+      100: ["ARIN / RFC 6598 CGNAT", "reserved", 2012, "ALLOCATED", "RFC 6598", "Contains 100.64.0.0/10 Shared Address Space reserved for Carrier-Grade NAT (ISPs and Tailscale mesh VPNs)."],
+      102: ["AFRINIC (Final Pool 2011)", "afrinic", 2011, "ALLOCATED", "RFC 1166", "One of the final five /8 blocks distributed equally to the RIRs on Feb 3, 2011 when IANA's central pool hit zero."],
+      103: ["APNIC (Final Pool 2011)", "apnic", 2011, "ALLOCATED", "RFC 1166", "One of the final five /8 blocks distributed by IANA on Feb 3, 2011."],
+      104: ["ARIN (Final Pool 2011)", "arin", 2011, "ALLOCATED", "RFC 1166", "One of the final five /8 blocks distributed by IANA on Feb 3, 2011. Widely used by Cloudflare edge."],
+      127: ["IANA — Loopback", "reserved", 1986, "RESERVED", "RFC 1122", "Entire 16.7M block reserved for local host loopback (127.0.0.1). Packets never leave the machine's network stack."],
+      169: ["ARIN / RFC 3927 Link-Local", "reserved", 2005, "ALLOCATED", "RFC 3927", "Contains 169.254.0.0/16 APIPA link-local autoconfiguration when DHCP fails."],
+      172: ["ARIN / RFC 1918 Private", "reserved", 1996, "ALLOCATED", "RFC 1918", "Contains 172.16.0.0/12 private LAN space commonly used in Docker bridge networks and corporate VPCs."],
+      179: ["LACNIC (Final Pool 2011)", "lacnic", 2011, "ALLOCATED", "RFC 1166", "One of the final five /8 blocks distributed by IANA on Feb 3, 2011."],
+      185: ["RIPE NCC (Final Pool 2011)", "ripe", 2011, "ALLOCATED", "RFC 1166", "One of the final five /8 blocks distributed by IANA on Feb 3, 2011."],
+      192: ["ARIN / RFC 1918 Private", "reserved", 1996, "ALLOCATED", "RFC 1918", "Hosts 192.168.0.0/16 — the default home router subnet used in hundreds of millions of households — plus TEST-NET-1 (192.0.2.0/24)."],
+      198: ["ARIN / Benchmarking", "reserved", 1999, "ALLOCATED", "RFC 2544", "Includes 198.18.0.0/15 for inter-network benchmarking tests and 198.51.100.0/24 TEST-NET-2."],
+      203: ["APNIC / TEST-NET-3", "apnic", 2010, "ALLOCATED", "RFC 5737", "Largely APNIC space; includes 203.0.113.0/24 reserved exclusively for documentation and examples."],
+      255: ["Class E / Limited Broadcast", "future", 1981, "RESERVED", "RFC 919 / RFC 1112", "Final IPv4 /8 prefix. 255.255.255.255 is the limited broadcast address for local subnet discovery (DHCP, ARP bootstrap)."]
+    };
+
+    // Build complete 256-entry registry
+    const REGISTRY = [];
+    for (let i = 0; i < 256; i++) {
+      REGISTRY.push({
+        octet: i,
+        cidr: `${i}.0.0.0/8`,
+        owner: "Unassigned / Historical Pool",
+        cat: "reserved",
+        year: 1993,
+        status: "ALLOCATED",
+        rfc: "RFC 791",
+        note: `IPv4 prefix ${i}.0.0.0/8 (16,777,216 addresses). Managed under the IANA global IPv4 address space registry.`
+      });
+    }
+
+    for (const [o, y] of ARIN_BLOCKS) {
+      REGISTRY[o] = {
+        octet: o, cidr: `${o}.0.0.0/8`, owner: "ARIN", cat: "arin", year: y, status: "ALLOCATED",
+        rfc: y <= 1993 ? "RFC 1166" : "RFC 7020",
+        note: `Administered by the American Registry for Internet Numbers (North America). Allocated or transitioned into ARIN stewardship in ${y}.`
+      };
+    }
+    for (const [o, y] of RIPE_BLOCKS) {
+      REGISTRY[o] = {
+        octet: o, cidr: `${o}.0.0.0/8`, owner: "RIPE NCC", cat: "ripe", year: y, status: "ALLOCATED",
+        rfc: "RFC 7020",
+        note: `Administered by RIPE Network Coordination Centre (Europe, Middle East, Central Asia). Assigned in ${y}.`
+      };
+    }
+    for (const [o, y] of APNIC_BLOCKS) {
+      REGISTRY[o] = {
+        octet: o, cidr: `${o}.0.0.0/8`, owner: "APNIC", cat: "apnic", year: y, status: "ALLOCATED",
+        rfc: "RFC 7020",
+        note: `Administered by Asia-Pacific Network Information Centre (East/South/SE Asia & Oceania). Assigned in ${y}.`
+      };
+    }
+    for (const [o, y] of LACNIC_BLOCKS) {
+      REGISTRY[o] = {
+        octet: o, cidr: `${o}.0.0.0/8`, owner: "LACNIC", cat: "lacnic", year: y, status: "ALLOCATED",
+        rfc: "RFC 7020",
+        note: `Administered by Latin American and Caribbean Network Information Centre. Assigned in ${y}.`
+      };
+    }
+    for (const [o, y] of AFRINIC_BLOCKS) {
+      REGISTRY[o] = {
+        octet: o, cidr: `${o}.0.0.0/8`, owner: "AFRINIC", cat: "afrinic", year: y, status: "ALLOCATED",
+        rfc: "RFC 7020",
+        note: `Administered by African Network Information Centre. Assigned in ${y}.`
+      };
+    }
+    for (const [o, y, agency] of DOD_BLOCKS) {
+      REGISTRY[o] = {
+        octet: o, cidr: `${o}.0.0.0/8`, owner: agency, cat: "dod", year: y, status: "LEGACY",
+        rfc: "RFC 791",
+        note: `Legacy US Department of Defense Class A allocation (${agency}). Collectively, the DoD historically held over 175 million IPv4 addresses—more than many nations.`
+      };
+    }
+    for (let m = 224; m <= 239; m++) {
+      REGISTRY[m] = {
+        octet: m, cidr: `${m}.0.0.0/8`, owner: "IANA — Multicast (Class D)", cat: "multicast", year: 1989, status: "MULTICAST",
+        rfc: "RFC 5771 / RFC 1112",
+        note: `Class D one-to-many multicast prefix (${m === 224 ? "224.0.0.0/24 hosts local link discovery like OSPF, mDNS, and VRRP" : "used for IPTV, routing protocols, and source-specific multicast"}).`
+      };
+    }
+    for (let f = 240; f <= 255; f++) {
+      REGISTRY[f] = {
+        octet: f, cidr: `${f}.0.0.0/8`, owner: "IANA — Future Use (Class E)", cat: "future", year: 1981, status: "RESERVED",
+        rfc: "RFC 1112 / RFC 6890",
+        note: `Reserved Class E experimental address space since 1981. Roughly 268 million addresses remain unroutable across legacy network stacks and consumer routers.`
+      };
+    }
+    for (const [k, v] of Object.entries(LEGACY_OVERRIDES)) {
+      const o = Number(k);
+      REGISTRY[o] = {
+        octet: o, cidr: `${o}.0.0.0/8`, owner: v[0], cat: v[1], year: v[2], status: v[3], rfc: v[4], note: v[5]
+      };
+    }
+
+    // Application state
+    const state = {
+      selected: 18,
+      view: "matrix",
+      cat: "all",
+      query: "",
+      yearLimit: 2026,
+      sortKey: "octet",
+      sortAsc: true,
+      playing: false,
+      timer: null
+    };
+
+    // DOM refs
+    const els = {
+      matrixGrid: document.getElementById("matrixGrid"),
+      treemapStage: document.getElementById("treemapStage"),
+      ledgerBody: document.getElementById("ledgerBody"),
+      viewMatrix: document.getElementById("viewMatrix"),
+      viewTreemap: document.getElementById("viewTreemap"),
+      viewTable: document.getElementById("viewTable"),
+      viewHeading: document.getElementById("viewHeading"),
+      hoverReadout: document.getElementById("hoverReadout"),
+      searchInput: document.getElementById("searchInput"),
+      yearSlider: document.getElementById("yearSlider"),
+      timelineYear: document.getElementById("timelineYear"),
+      timelineMilestone: document.getElementById("timelineMilestone"),
+      btnPlayTimeline: document.getElementById("btnPlayTimeline"),
+      statYear: document.getElementById("statYear"),
+      statYearNote: document.getElementById("statYearNote"),
+      statAssigned: document.getElementById("statAssigned"),
+      statPct: document.getElementById("statPct"),
+      statFilterCount: document.getElementById("statFilterCount"),
+      inspCidr: document.getElementById("inspCidr"),
+      inspOwner: document.getElementById("inspOwner"),
+      inspBadge: document.getElementById("inspBadge"),
+      inspYear: document.getElementById("inspYear"),
+      inspStatus: document.getElementById("inspStatus"),
+      inspRange: document.getElementById("inspRange"),
+      inspClass: document.getElementById("inspClass"),
+      inspRfc: document.getElementById("inspRfc"),
+      inspHex: document.getElementById("inspHex"),
+      inspNote: document.getElementById("inspNote"),
+      inspBinStr: document.getElementById("inspBinStr"),
+      inspBits: document.getElementById("inspBits"),
+      btnPrevBlock: document.getElementById("btnPrevBlock"),
+      btnNextBlock: document.getElementById("btnNextBlock"),
+      btnCopyCidr: document.getElementById("btnCopyCidr"),
+      btnExportJson: document.getElementById("btnExportJson"),
+      toast: document.getElementById("toast")
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.remove("show"), 1900);
+    }
+
+    function parseQueryOctet(q) {
+      const m = q.trim().match(/^(\d{1,3})(?:\.\d{1,3}){0,3}(?:\/\d{1,2})?$/);
+      if (!m) return null;
+      const n = Number(m[1]);
+      return n >= 0 && n <= 255 ? n : null;
+    }
+
+    function matchesFilter(b) {
+      if (state.cat !== "all" && b.cat !== state.cat) return false;
+      const q = state.query.trim().toLowerCase();
+      if (!q) return true;
+      const qo = parseQueryOctet(q);
+      if (qo !== null && q.includes(".")) return b.octet === qo;
+      if (qo !== null && String(b.octet) === q) return true;
+      return (
+        String(b.octet).includes(q) ||
+        b.cidr.toLowerCase().includes(q) ||
+        b.owner.toLowerCase().includes(q) ||
+        b.rfc.toLowerCase().includes(q) ||
+        b.note.toLowerCase().includes(q) ||
+        CATS[b.cat].label.toLowerCase().includes(q)
+      );
+    }
+
+    function getClassfulLabel(o) {
+      if (o <= 127) return "Class A (0xxxxxxx)";
+      if (o <= 191) return "Class B (10xxxxxx)";
+      if (o <= 223) return "Class C (110xxxxx)";
+      if (o <= 239) return "Class D (1110xxxx)";
+      return "Class E (1111xxxx)";
+    }
+
+    function updateStats() {
+      const claimedByYear = REGISTRY.filter(b => b.year <= state.yearLimit).length;
+      const pct = ((claimedByYear / 256) * 100).toFixed(1);
+      const matching = REGISTRY.filter(matchesFilter).length;
+
+      els.statYear.textContent = state.yearLimit;
+      els.statAssigned.textContent = `${claimedByYear} / 256`;
+      els.statPct.textContent = `${pct}% allocated`;
+      els.statFilterCount.textContent = `Showing ${matching} of 256`;
+      els.timelineYear.textContent = state.yearLimit;
+
+      const ms = [...MILESTONES].reverse().find(m => state.yearLimit >= m.y) || MILESTONES[0];
+      els.timelineMilestone.textContent = ms.t;
+      els.statYearNote.textContent = state.yearLimit >= 2011 ? "Post-exhaustion era" : "Pre-exhaustion era";
+    }
+
+    // Build 256 matrix buttons once for 60fps updates
+    const cellNodes = [];
+    function initMatrix() {
+      const frag = document.createDocumentFragment();
+      for (const b of REGISTRY) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `block-cell cat-${b.cat}`;
+        btn.dataset.octet = b.octet;
+        btn.style.backgroundColor = CATS[b.cat].color;
+        btn.setAttribute("aria-label", `${b.cidr} — ${b.owner} (${b.year})`);
+        btn.innerHTML = `<span class="octet-tag">${b.octet}</span><span class="mini-code">${CATS[b.cat].code}</span>`;
+        btn.addEventListener("click", () => selectBlock(b.octet, true));
+        btn.addEventListener("mouseenter", () => {
+          els.hoverReadout.textContent = `${b.cidr} • ${b.owner} (${b.year})`;
+        });
+        cellNodes.push(btn);
+        frag.appendChild(btn);
+      }
+      els.matrixGrid.appendChild(frag);
+    }
+
+    function updateMatrix() {
+      for (let i = 0; i < 256; i++) {
+        const b = REGISTRY[i];
+        const el = cellNodes[i];
+        const match = matchesFilter(b);
+        const future = b.year > state.yearLimit;
+        el.classList.toggle("dimmed", !match);
+        el.classList.toggle("future-time", future);
+        el.classList.toggle("selected", b.octet === state.selected);
+      }
+    }
+
+    // Pure JS Squarified Treemap (Bruls-Huizing-van Wijk)
+    function squarify(items, x, y, w, h) {
+      const result = [];
+      const total = items.reduce((s, d) => s + d.value, 0);
+      if (total <= 0 || w <= 0 || h <= 0) return result;
+
+      const scaled = items
+        .slice()
+        .sort((a, b) => b.value - a.value)
+        .map(d => ({ ...d, area: (d.value / total) * (w * h) }));
+
+      function worst(row, side) {
+        if (!row.length || side <= 0) return Infinity;
+        let sum = 0, minA = Infinity, maxA = 0;
+        for (const r of row) {
+          sum += r.area;
+          if (r.area < minA) minA = r.area;
+          if (r.area > maxA) maxA = r.area;
+        }
+        const s2 = side * side;
+        const sum2 = sum * sum;
+        return Math.max((s2 * maxA) / sum2, sum2 / (s2 * minA));
+      }
+
+      function layoutRow(row, rx, ry, rw, rh) {
+        const sum = row.reduce((s, r) => s + r.area, 0);
+        if (rw >= rh) {
+          const colW = sum / rh;
+          let cy = ry;
+          for (const r of row) {
+            const boxH = r.area / colW;
+            result.push({ ...r, x: rx, y: cy, w: colW, h: boxH });
+            cy += boxH;
+          }
+          return { x: rx + colW, y: ry, w: rw - colW, h: rh };
+        } else {
+          const rowH = sum / rw;
+          let cx = rx;
+          for (const r of row) {
+            const boxW = r.area / rowH;
+            result.push({ ...r, x: cx, y: ry, w: boxW, h: rowH });
+            cx += boxW;
+          }
+          return { x: rx, y: ry + rowH, w: rw, h: rh - rowH };
+        }
+      }
+
+      let rx = x, ry = y, rw = w, rh = h;
+      let row = [];
+      let idx = 0;
+      while (idx < scaled.length) {
+        const item = scaled[idx];
+        const shortSide = Math.min(rw, rh);
+        if (row.length === 0 || worst([...row, item], shortSide) <= worst(row, shortSide)) {
+          row.push(item);
+          idx++;
+        } else {
+          const next = layoutRow(row, rx, ry, rw, rh);
+          rx = next.x; ry = next.y; rw = next.w; rh = next.h;
+          row = [];
+        }
+      }
+      if (row.length) layoutRow(row, rx, ry, rw, rh);
+      return result;
+    }
+
+    function renderTreemap() {
+      const stage = els.treemapStage;
+      const rect = stage.getBoundingClientRect();
+      const width = Math.max(300, rect.width || stage.clientWidth || 720);
+      const height = Math.max(320, rect.height || stage.clientHeight || 520);
+
+      // Group active blocks by category
+      const groups = {};
+      for (const b of REGISTRY) {
+        if (b.year > state.yearLimit) continue;
+        if (!groups[b.cat]) groups[b.cat] = { cat: b.cat, value: 0, sample: b.octet, matching: 0 };
+        groups[b.cat].value += 1;
+        if (matchesFilter(b)) groups[b.cat].matching += 1;
+      }
+
+      const unalloc = REGISTRY.filter(b => b.year > state.yearLimit).length;
+      const data = Object.values(groups).map(g => ({
+        key: g.cat,
+        label: CATS[g.cat].label,
+        color: CATS[g.cat].color,
+        darkText: CATS[g.cat].darkText,
+        value: g.value,
+        matching: g.matching,
+        pct: ((g.value / 256) * 100).toFixed(1)
+      }));
+
+      if (unalloc > 0) {
+        data.push({
+          key: "unalloc",
+          label: "Unallocated Pool",
+          color: "#151f2b",
+          darkText: false,
+          value: unalloc,
+          matching: unalloc,
+          pct: ((unalloc / 256) * 100).toFixed(1)
+        });
+      }
+
+      const boxes = squarify(data, 0, 0, width, height);
+      stage.innerHTML = "";
+      const frag = document.createDocumentFragment();
+      for (const box of boxes) {
+        const node = document.createElement("button");
+        node.type = "button";
+        node.className = "tm-node" + (!box.darkText ? " dark-text-off" : "") + (box.matching === 0 ? " dimmed" : "");
+        node.style.left = `${box.x}px`;
+        node.style.top = `${box.y}px`;
+        node.style.width = `${box.w}px`;
+        node.style.height = `${box.h}px`;
+        node.style.backgroundColor = box.color;
+        node.setAttribute("aria-label", `${box.label}: ${box.value} /8 blocks (${box.pct}%)`);
+        const showTitle = box.w > 70 && box.h > 42;
+        const showSub = box.w > 60 && box.h > 64;
+        node.innerHTML = `
+          ${showTitle ? `<span class="tm-title">${box.label}</span>` : ""}
+          ${showSub ? `<span class="tm-sub">${box.value} /8 • ${box.pct}%</span>` : ""}
+        `;
+        node.addEventListener("click", () => {
+          if (box.key === "unalloc") return;
+          setCategoryFilter(box.key === state.cat ? "all" : box.key);
+          setView("matrix");
+        });
+        frag.appendChild(node);
+      }
+      stage.appendChild(frag);
+    }
+
+    function renderTable() {
+      const list = REGISTRY.filter(matchesFilter).filter(b => b.year <= state.yearLimit);
+      list.sort((a, b) => {
+        const av = a[state.sortKey];
+        const bv = b[state.sortKey];
+        if (typeof av === "number" && typeof bv === "number") return state.sortAsc ? av - bv : bv - av;
+        return state.sortAsc ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+      });
+
+      const frag = document.createDocumentFragment();
+      for (const b of list) {
+        const tr = document.createElement("tr");
+        if (b.octet === state.selected) tr.classList.add("selected");
+        tr.innerHTML = `
+          <td><strong>${b.cidr}</strong></td>
+          <td>${b.owner}</td>
+          <td><span style="display:inline-flex;align-items:center;gap:6px;"><span class="dot" style="background:${CATS[b.cat].color}"></span>${CATS[b.cat].label}</span></td>
+          <td>${b.year}</td>
+          <td>${b.rfc}</td>
+        `;
+        tr.addEventListener("click", () => selectBlock(b.octet, false));
+        frag.appendChild(tr);
+      }
+      els.ledgerBody.innerHTML = "";
+      els.ledgerBody.appendChild(frag);
+    }
+
+    function selectBlock(octet, updateMatrixHighlight = true) {
+      const clamped = ((octet % 256) + 256) % 256;
+      state.selected = clamped;
+      const b = REGISTRY[clamped];
+      const meta = CATS[b.cat];
+
+      els.inspCidr.textContent = b.cidr;
+      els.inspOwner.textContent = b.owner;
+      els.inspBadge.textContent = meta.label;
+      els.inspBadge.style.backgroundColor = meta.color;
+      els.inspBadge.style.color = meta.darkText ? "#070a0d" : "#f1f5f9";
+      els.inspYear.textContent = b.year;
+      els.inspStatus.textContent = b.status;
+      els.inspRange.textContent = `${b.octet}.0.0.0 – ${b.octet}.255.255.255`;
+      els.inspClass.textContent = getClassfulLabel(b.octet);
+      els.inspRfc.textContent = b.rfc;
+      els.inspHex.textContent = `0x${b.octet.toString(16).toUpperCase().padStart(2, "0")}.00.00.00`;
+      els.inspNote.textContent = b.note;
+
+      const bin = b.octet.toString(2).padStart(8, "0");
+      els.inspBinStr.textContent = bin;
+      els.inspBits.innerHTML = bin.split("").map(bit => `<div class="bit-cell${bit === "1" ? " on" : ""}">${bit}</div>`).join("");
+
+      if (updateMatrixHighlight) updateMatrix();
+      if (state.view === "table") renderTable();
+    }
+
+    function setView(view) {
+      state.view = view;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.setAttribute("aria-selected", btn.dataset.view === view ? "true" : "false");
+      });
+      els.viewMatrix.classList.toggle("hidden", view !== "matrix");
+      els.viewTreemap.classList.toggle("hidden", view !== "treemap");
+      els.viewTable.classList.toggle("hidden", view !== "table");
+
+      if (view === "matrix") {
+        els.viewHeading.textContent = "256-Block Matrix (16×16 • 0.0.0.0/8 to 255.0.0.0/8)";
+        updateMatrix();
+      } else if (view === "treemap") {
+        els.viewHeading.textContent = "Squarified Treemap (Proportional /8 Share by Category)";
+        renderTreemap();
+      } else {
+        els.viewHeading.textContent = "Sortable IANA /8 Ledger Table";
+        renderTable();
+      }
+    }
+
+    function setCategoryFilter(cat) {
+      state.cat = cat;
+      document.querySelectorAll(".chip").forEach(ch => {
+        ch.classList.toggle("active", ch.dataset.cat === cat);
+      });
+      refreshAll();
+    }
+
+    function refreshAll() {
+      updateStats();
+      if (state.view === "matrix") updateMatrix();
+      if (state.view === "treemap") renderTreemap();
+      if (state.view === "table") renderTable();
+    }
+
+    // Event bindings
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => setView(btn.dataset.view));
+    });
+
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => setCategoryFilter(chip.dataset.cat));
+    });
+
+    document.querySelectorAll(".spotlight-card").forEach(card => {
+      card.addEventListener("click", () => {
+        const target = Number(card.dataset.jump);
+        setCategoryFilter("all");
+        els.searchInput.value = "";
+        state.query = "";
+        state.yearLimit = 2026;
+        els.yearSlider.value = "2026";
+        selectBlock(target, true);
+        refreshAll();
+      });
+    });
+
+    els.searchInput.addEventListener("input", () => {
+      state.query = els.searchInput.value;
+      const qo = parseQueryOctet(state.query);
+      if (qo !== null && state.query.includes(".")) {
+        selectBlock(qo, false);
+      }
+      refreshAll();
+    });
+
+    els.yearSlider.addEventListener("input", () => {
+      state.yearLimit = Number(els.yearSlider.value);
+      refreshAll();
+    });
+
+    els.btnPlayTimeline.addEventListener("click", () => {
+      if (state.playing) {
+        clearInterval(state.timer);
+        state.playing = false;
+        els.btnPlayTimeline.textContent = "▶ Play";
+        return;
+      }
+      state.playing = true;
+      els.btnPlayTimeline.textContent = "❚❚ Pause";
+      if (state.yearLimit >= 2026) state.yearLimit = 1981;
+      state.timer = setInterval(() => {
+        if (state.yearLimit >= 2026) {
+          clearInterval(state.timer);
+          state.playing = false;
+          els.btnPlayTimeline.textContent = "▶ Play";
+          return;
+        }
+        state.yearLimit += 1;
+        els.yearSlider.value = String(state.yearLimit);
+        refreshAll();
+      }, 240);
+    });
+
+    els.btnPrevBlock.addEventListener("click", () => selectBlock(state.selected - 1, true));
+    els.btnNextBlock.addEventListener("click", () => selectBlock(state.selected + 1, true));
+
+    els.btnCopyCidr.addEventListener("click", async () => {
+      const text = `${REGISTRY[state.selected].cidr} — ${REGISTRY[state.selected].owner} (${REGISTRY[state.selected].rfc})`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`Copied: ${REGISTRY[state.selected].cidr}`);
+      } catch {
+        showToast(text);
+      }
+    });
+
+    els.btnExportJson.addEventListener("click", () => {
+      const filtered = REGISTRY.filter(matchesFilter).filter(b => b.year <= state.yearLimit);
+      const blob = new Blob([JSON.stringify({
+        source: "IANA /8 Ledger",
+        yearCutoff: state.yearLimit,
+        category: state.cat,
+        count: filtered.length,
+        blocks: filtered
+      }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `iana-slash8-ledger-${state.yearLimit}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${filtered.length} /8 blocks to JSON`);
+    });
+
+    document.querySelectorAll("thead th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.sort;
+        if (state.sortKey === key) state.sortAsc = !state.sortAsc;
+        else { state.sortKey = key; state.sortAsc = true; }
+        document.querySelectorAll("thead th[data-sort]").forEach(h => {
+          h.textContent = h.textContent.replace(/[ ▲▼]+$/, "");
+        });
+        th.textContent += state.sortAsc ? " ▲" : " ▼";
+        renderTable();
+      });
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "/" && document.activeElement !== els.searchInput) {
+        e.preventDefault();
+        els.searchInput.focus();
+        return;
+      }
+      if (document.activeElement === els.searchInput) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); selectBlock(state.selected + 1, true); }
+      if (e.key === "ArrowLeft")  { e.preventDefault(); selectBlock(state.selected - 1, true); }
+      if (e.key === "ArrowDown")  { e.preventDefault(); selectBlock(state.selected + 16, true); }
+      if (e.key === "ArrowUp")    { e.preventDefault(); selectBlock(state.selected - 16, true); }
+    });
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => {
+        if (state.view === "treemap") renderTreemap();
+      });
+      ro.observe(els.treemapStage);
+    }
+
+    // Boot
+    initMatrix();
+    selectBlock(18, true);
+    updateStats();
+  })();
+  </script>
+</body>
+</html>
