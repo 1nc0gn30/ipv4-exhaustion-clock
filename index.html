@@ -4,18 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>IANA /8 Ledger — Every IPv4 Block Since 1981</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0b0a'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23c9a96e' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23e4c78d'/%3E%3C/svg%3E" />
   <meta name="description" content="Interactive 256-block grid and squarified treemap of the complete IANA IPv4 /8 address space since 1981. Inspect MIT, DoD, Apple, HP, and multicast reservations with original RFC allocation notes.">
   <meta name="author" content="Neal Frazier Tech (@1nc0gn30)">
   <meta name="theme-color" content="#070a0d">
-  <link rel="canonical" href="https://1nc0gn30.github.io/iana-slash8-ledger">
+  <link rel="canonical" href="https://1nc0gn30.github.io/ipv4-exhaustion-clock/" />
 
   <!-- OpenGraph -->
   <meta property="og:title" content="IANA /8 Ledger — Every IPv4 Block Since 1981">
   <meta property="og:description" content="Spot MIT (18/8), Apple (17/8), HP (15/8), US DoD, and Multicast reservations across all 256 IPv4 /8 blocks with RFC citations and a 1981–2026 allocation timeline.">
-  <meta property="og:url" content="https://1nc0gn30.github.io/iana-slash8-ledger">
+  <meta property="og:url" content="https://1nc0gn30.github.io/ipv4-exhaustion-clock/" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="IANA /8 Ledger">
-  <meta property="og:image" content="https://1nc0gn30.github.io/iana-slash8-ledger/og-image.png">
+  <meta property="og:image" content="https://1nc0gn30.github.io/autopilot-100-museum/og-image.png" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
@@ -23,12 +24,14 @@
   <meta name="twitter:creator" content="@1nc0gn30">
   <meta name="twitter:title" content="IANA /8 Ledger — Interactive 256-Block IPv4 Registry">
   <meta name="twitter:description" content="Explore who owns all 4,294,967,296 IPv4 addresses via a 256-block matrix, squarified treemap, and chronological RFC scrubber.">
-  <meta name="twitter:image" content="https://1nc0gn30.github.io/iana-slash8-ledger/og-image.png">
+  <meta name="twitter:image" content="https://1nc0gn30.github.io/autopilot-100-museum/og-image.png" />
 
   <!-- Google Fonts: Syne, Space Grotesk, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" /></noscript>
 
   <!-- Schema.org JSON-LD @graph -->
   <script type="application/ld+json">
@@ -38,7 +41,7 @@
       {
         "@type": "WebApplication",
         "name": "IANA /8 Ledger",
-        "url": "https://1nc0gn30.github.io/iana-slash8-ledger",
+        "url": "https://1nc0gn30.github.io/ipv4-exhaustion-clock/",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Web Browser",
         "description": "Interactive 256-block IPv4 /8 registry explorer featuring a 16x16 matrix, squarified treemap, sortable ledger table, historical 1981–2026 allocation timeline, and instant IPv4-to-/8 lookup with RFC citations.",
